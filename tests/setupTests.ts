@@ -33,6 +33,29 @@ beforeEach(
                 url
             ) => {
 
+                const [
+                    year,
+                    month,
+                    day
+                ] = (new Date).toLocaleDateString(
+                    'en-UK'
+                ).
+                    split(
+                        '/'
+                    ).
+                    toReversed();
+
+                // Nasa APOD requires a date in the form YYMMDD
+                const legacyDateString = [
+                    year?.slice(
+                        2
+                    ),
+                    month,
+                    day
+                ].join(
+                    ''
+                );
+
                 switch (url) {
                     case 'https://www.theregister.com/security': return Promise.resolve(
                         {
@@ -64,7 +87,7 @@ beforeEach(
                             data: arsTechnicaContent()
                         }
                     );
-                    case `https://api.nasa.gov/planetary/apod?api_key=${process.env['NASA_API_KEY']}`: return Promise.resolve(
+                    case `https://science.nasa.gov/wp-json/wp/v2/apod-basic/${legacyDateString}`: return Promise.resolve(
                         {
                             statusCode: 200,
                             data: nasaContent

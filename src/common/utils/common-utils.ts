@@ -12,6 +12,24 @@ import type { Response } from 'express';
 import { StorageError } from './storage-utils.ts';
 
 /**
+ * A function to get a random user agent from the list.
+ * @returns A random user agent.
+ */
+export function randomUserAgent(): string | undefined {
+    const userAgents = [
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+        'AppleWebKit/537.36 (KHTML, like Gecko)',
+        'Chrome/153.0.0.0',
+        'Safari/537.36',
+        'Edg/153.0.0.0'
+    ];
+
+    return userAgents[Math.floor(
+        Math.random() * userAgents.length
+    )];
+}
+
+/**
  * A generic error function to handle an error and status code.
  */
 class ServerError extends Error{
@@ -106,7 +124,10 @@ async function fetchArticles (
     splitSelector: string
 ): Promise<FetchArticleOutput>{
     const { data } = await axios.get(
-        url, { responseType: 'text' }
+        url, {
+            responseType: 'text',
+            headers: { 'User-Agent': randomUserAgent() }
+        }
     );
 
     // Create a virtual console to silence CSS parsing errors
