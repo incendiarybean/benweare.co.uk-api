@@ -72,11 +72,12 @@ export interface NasaArticle {
     copyright: string;
     date: string;
     explanation: string;
-    hdurl: string;
     media_type: string;
     service_version: string;
     title: string;
     url: string;
+    alt: string;
+    hdurl: string;
 }
 
 /* WEATHER TYPES */
