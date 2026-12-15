@@ -68,27 +68,54 @@ async function getArsTechnicaNews(): Promise<void> {
  * @returns {void} - Writes data to storage object
  */
 async function getNasaImage(): Promise<void> {
+    const [
+        year,
+        month,
+        day
+    ] = (new Date).toLocaleDateString(
+        'en-UK'
+    ).
+        split(
+            '/'
+        ).
+        toReversed();
+
+    // Nasa APOD requires a date in the form YYMMDD
+    const legacyDateString = [
+        year?.slice(
+            2
+        ),
+        month,
+        day
+    ].join(
+        ''
+    );
+
     const { data } = await axios.get<NasaArticle>(
-        `https://api.nasa.gov/planetary/apod?api_key=${process.env['NASA_API_KEY']}`
+        `https://science.nasa.gov/wp-json/wp/v2/apod-basic/${legacyDateString}`
     );
 
     const site: string = 'NASA';
 
-    const articles = [
-        {
-            title: data.title,
-            url: data.url,
-            description: data.explanation,
-            img: data.url,
-            date: dateGenerator(
-                data.date
-            )
-        }
-    ];
+    if (data) {
+        const articles = [
+            {
+                title: data.title,
+                url: data.url,
+                description: decodeURIComponent(
+                    data.alt
+                ),
+                img: data.hdurl,
+                date: dateGenerator(
+                    data.date
+                )
+            }
+        ];
 
-    storage.write(
-        'NEWS', site, 'NASA Daily Image.', articles
-    );
+        storage.write(
+            'NEWS', site, 'NASA Daily Image.', articles
+        );
+    }
 }
 
 /**
